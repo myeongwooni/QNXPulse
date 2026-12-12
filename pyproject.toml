@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qnxpulse"
+version = "1.0.0"
+description = "QNX SDP 8.0 readiness analysis, porting plan and buildfile/security-policy/toolchain generation for Linux C/C++ projects"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Myeongwoon Kim" }]
+keywords = ["qnx", "qnx8", "rtos", "porting", "mkifs", "secpol", "static-analysis", "host-tools"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: System :: Operating System Kernels",
+]
+dependencies = []
+
+[project.scripts]
+qnxpulse = "qnxpulse.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/myeongwooni/qnxpulse/blob/main/README.md"
+Codelab = "https://github.com/myeongwooni/qnxpulse/blob/main/codelab/README.md"
+
+[tool.setuptools]
+packages = ["qnxpulse"]
+
+[tool.setuptools.package-data]
+qnxpulse = ["web/*.html", "web/*.css", "web/*.js"]

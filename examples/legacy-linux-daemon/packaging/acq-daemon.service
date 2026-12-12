@@ -1,0 +1,12 @@
+[Unit]
+Description=Acquisition daemon
+After=network.target
+
+[Service]
+Type=notify
+ExecStart=/usr/local/bin/acq-daemon
+Restart=always
+WatchdogSec=5
+
+[Install]
+WantedBy=multi-user.target

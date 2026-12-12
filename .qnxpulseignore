@@ -1,0 +1,8 @@
+# The Linux reference daemon is intentionally unportable: it exists so the
+# tool has something to find. Scanning the repository itself therefore skips
+# it; scan it explicitly with `qnxpulse scan examples/legacy-linux-daemon`.
+examples/legacy-linux-daemon/
+
+# generated output
+out/
+qnx/

@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------------------
+# QNX 8.0 IFS buildfile — acq-daemon (QNX port of the Linux reference daemon)
+#
+#   source $QNX_SDP/qnxsdp-env.sh
+#   secpolcompile -o secpol.bin secpol/acq-daemon.pol
+#   mkifs -v images/acq-daemon.build build/acq-daemon.ifs
+#
+# Target : QEMU aarch64 (mkqnximage --type=qemu --arch=aarch64le)
+# BSP    : the startup program comes from the BSP; check
+#          ls $QNX_TARGET/aarch64le/boot/sys | grep start
+# ---------------------------------------------------------------------------
+
+[virtual=aarch64le,raw] startup-qemu-aarch64
+[virtual=aarch64le,elf] procnto-smp
+
+[+script] startup-script = {
+
+    # Lock every later service into the security type it is started with.
+    secpolpush
+
+    # The logger owns the shared-memory ring that slog2 buffers live in.
+    on -T slogger2_t -U 20:20 slogger2
+
+    # io-sock replaced io-pkt in QNX 8.0; devnp-* drivers became devs-*.
+    on -T io_sock_t -u 21:21 io-sock -m phy -m socket
+    waitfor /dev/socket
+
+    # The acquisition service: non-root uid, own type, priority from policy.
+    on -T acq_t -u 30:30 /proc/boot/acq-daemon
+    waitfor /dev/sensor/fusion
+
+    # console shell, last and lowest priority
+    [+session] ksh -l &
+}
+
+# --- image contents --------------------------------------------------------
+[uid=30 gid=30 perms=0755] acq-daemon
+
+# compiled security policy (default location probed by procnto)
+[uid=0 gid=0 perms=0644] secpol.bin
+
+# slog2info reads the buffers back on the target (and follows them with -w).
+[uid=0 gid=0 perms=0755] slog2info
+
+# Shared objects. No version numbers: mkifs +autolink resolves the SONAME and
+# creates the unversioned symlink, so this survives an SDP update.
+[+optional] ldqnx-64.so.2
+libc.so
+libm.so
+libsocket.so
+libslog2.so

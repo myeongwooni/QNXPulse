@@ -1,0 +1,35 @@
+# QNX 8.0 security policy — acq-daemon
+#
+#   secpolcompile -o secpol.bin secpol/acq-daemon.pol
+#
+# Every long-lived service has its own type; clients get one type of their own
+# so 'channel connect' can be granted narrowly.
+
+type slogger2_t;
+type io_sock_t;
+type acq_t;
+type client_t;
+
+# --- logging ---------------------------------------------------------------
+allow acq_t slogger2_t:channel connect;
+
+# --- networking ------------------------------------------------------------
+allow io_sock_t self:ability {
+    io
+};
+
+# --- the acquisition service ----------------------------------------------
+# It publishes /dev/sensor/fusion itself …
+allow_attach acq_t /dev/sensor/fusion;
+# … and only clients of type client_t may connect to that channel.
+allow client_t acq_t:channel connect;
+
+# Priorities above the unprivileged ceiling (procnto -P, 64 by default).
+allow acq_t self:ability {
+    priority
+};
+
+# --- clients ---------------------------------------------------------------
+allow client_t self:ability {
+    priority
+};

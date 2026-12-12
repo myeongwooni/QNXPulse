@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------------------
+# QNX 8.0 IFS buildfile — sensor-fusion-node
+#
+#   source $QNX_SDP/qnxsdp-env.sh
+#   secpolcompile -o secpol.bin secpol/sensor-fusion-node.pol
+#   mkifs -v images/sensor-fusion-node.build build/sensor-fusion-node.ifs
+#
+# Target : QEMU aarch64  (mkqnximage --type=qemu --arch=aarch64le)
+# Kernel : procnto-smp-instr so the System Analysis Toolkit can trace the
+#          1 kHz acquisition thread together with kernel events.
+# ---------------------------------------------------------------------------
+
+[virtual=aarch64le,raw] startup-qemu-aarch64
+[virtual=aarch64le,elf] procnto-smp-instr
+
+[+script] startup-script = {
+
+    # Security policy first: every service below is locked into its type.
+    secpolpush
+
+    # slogger2 owns the shared-memory ring that slog2 buffers live in.
+    on -T slogger2_t -U 20:20 slogger2
+
+    # io-sock is the QNX 8.0 networking stack (io-pkt and devnp-* are gone).
+    on -T io_sock_t -u 21:21 io-sock -m phy -m socket
+    waitfor /dev/socket
+
+    # The node: uid 30, its own type, priority granted by the policy.
+    on -T sensor_t -u 30:30 /proc/boot/sensor-fusion-node
+    waitfor /dev/sensor/fusion
+
+    [+session] ksh -l &
+}
+
+# --- image contents --------------------------------------------------------
+[uid=30 gid=30 perms=0755] sensor-fusion-node
+[uid=30 gid=30 perms=0755] sensor-probe
+
+[uid=0 gid=0 perms=0644] secpol.bin
+
+# slog2info reads the buffers back on the target (and follows them with -w).
+[uid=0 gid=0 perms=0755] slog2info
+
+# No version numbers: +autolink resolves the SONAME and adds the symlink.
+[+optional] ldqnx-64.so.2
+libc.so
+libm.so
+libsocket.so
+libslog2.so

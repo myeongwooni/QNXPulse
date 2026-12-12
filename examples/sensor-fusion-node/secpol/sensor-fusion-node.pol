@@ -1,0 +1,35 @@
+# QNX 8.0 security policy — sensor-fusion-node
+#
+#   secpolcompile -o secpol.bin secpol/sensor-fusion-node.pol
+#
+# One type per long-lived service, one type for the clients that talk to it.
+
+type slogger2_t;
+type io_sock_t;
+type sensor_t;
+type client_t;
+
+# --- logging ---------------------------------------------------------------
+allow sensor_t slogger2_t:channel connect;
+allow client_t slogger2_t:channel connect;
+
+# --- networking ------------------------------------------------------------
+allow io_sock_t self:ability {
+    io
+};
+
+# --- the fusion node -------------------------------------------------------
+# It attaches /dev/sensor/fusion itself …
+allow_attach sensor_t /dev/sensor/fusion;
+# … and exposes that channel to clients of type client_t only.
+allow client_t sensor_t:channel connect;
+
+# SCHED_FIFO priorities above the unprivileged ceiling (procnto -P).
+allow sensor_t self:ability {
+    priority
+};
+
+# --- client (sensor-probe and friends) -------------------------------------
+allow client_t self:ability {
+    priority
+};
