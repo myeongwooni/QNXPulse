@@ -199,8 +199,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             files["buildfile"], path=f"images/{spec.name}.build",
             policy_text=files.get("secpol"),
         )
-        toolchain_validation = V.validate_toolchain_text(files["toolchain"])
-        policy_validation = V.validate_secpol_text(files["secpol"]) if "secpol" in files else None
+        toolchain_validation = V.validate_toolchain_text(
+            files["toolchain"], path="cmake/qnx800-toolchain.cmake")
+        policy_validation = (V.validate_secpol_text(files["secpol"], path=f"secpol/{spec.name}.pol")
+                             if "secpol" in files else None)
         return self._json({
             "ok": True,
             "spec": {

@@ -31,7 +31,7 @@ side.
 ## Quickstart
 
 ```sh
-git clone <this repo> && cd qnxpulse
+git clone https://github.com/myeongwooni/QNXPulse.git && cd QNXPulse
 
 python3 -m qnxpulse scan examples/legacy-linux-daemon
 python3 -m qnxpulse scan examples/legacy-linux-daemon-qnx

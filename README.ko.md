@@ -20,7 +20,7 @@ RTOS로의 포팅은 컴파일러 문제가 아닙니다. 코드는 컴파일되
 ## 빠른 시작
 
 ```sh
-git clone <이 저장소> && cd qnxpulse
+git clone https://github.com/myeongwooni/QNXPulse.git && cd QNXPulse
 
 python3 -m qnxpulse scan examples/legacy-linux-daemon        # 31/100
 python3 -m qnxpulse scan examples/legacy-linux-daemon-qnx    # 100/100
